@@ -1,0 +1,218 @@
+<!DOCTYPE html>
+<html lang="hi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>सीखो और सोचो – Kids Quiz</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@500;700;800&display=swap" rel="stylesheet">
+<style>
+:root{
+  --bg:#e6f7dd;--card:#ffffff;--ink:#17361a;--sub:#4a6a4d;--accent:#2a9a4a;--accent-ink:#ffffff;
+  --sun:#ffd54a;--sun-ink:#4d3a00;--track:#c6e6bb;--line:#cfe6c6;color-scheme:light;
+}
+@media (prefers-color-scheme: dark){
+  :root:not([data-theme="light"]){
+    --bg:#0f1f10;--card:#1a3019;--ink:#eaf6e6;--sub:#a8c6a3;--accent:#4cc46e;--accent-ink:#06210f;
+    --sun:#6b5714;--sun-ink:#fff1bd;--track:#294626;--line:#2c4a29;color-scheme:dark;
+  }
+}
+:root[data-theme="dark"]{
+  --bg:#0f1f10;--card:#1a3019;--ink:#eaf6e6;--sub:#a8c6a3;--accent:#4cc46e;--accent-ink:#06210f;
+  --sun:#6b5714;--sun-ink:#fff1bd;--track:#294626;--line:#2c4a29;color-scheme:dark;
+}
+:root{box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+html{height:100%;scroll-padding-top:env(safe-area-inset-top,0px)}
+*,*::before,*::after{box-sizing:inherit}
+body{margin:0;min-height:100%;background:var(--bg);color:var(--ink);font-family:"Baloo 2","Noto Sans Devanagari","Mukta",system-ui,sans-serif;font-weight:500;line-height:1.5;-webkit-tap-highlight-color:transparent}
+.app{max-width:520px;margin:0 auto;padding:14px 16px 28px;display:flex;flex-direction:column;gap:14px;min-height:100%}
+header{display:flex;align-items:center;gap:14px}
+.tree{font-size:64px;line-height:1;width:84px;text-align:center;transform-origin:50% 100%;transition:transform .4s}
+.tree.grow{transform:scale(1.18)}
+.meta{flex:1}
+.bar{height:14px;border-radius:99px;background:var(--track);overflow:hidden}
+.bar i{display:block;height:100%;width:0;background:var(--accent);border-radius:99px;transition:width .5s}
+.stats{display:flex;justify-content:space-between;font-size:15px;color:var(--sub);margin-top:4px;font-weight:700;min-height:23px}
+.card{background:var(--card);border:2px solid var(--line);border-radius:28px;padding:22px 20px;display:flex;flex-direction:column;gap:16px;animation:pop .35s ease-out}
+.pill{align-self:flex-start;background:var(--sun);color:var(--sun-ink);border-radius:99px;padding:2px 14px;font-weight:700;font-size:15px}
+.num{width:52px;height:52px;border-radius:50%;background:var(--accent);color:var(--accent-ink);font-weight:800;font-size:26px;display:grid;place-items:center}
+h1{font-size:34px;line-height:1.25;margin:0;font-weight:800}
+h2{font-size:26px;line-height:1.4;margin:0;font-weight:700}
+p{margin:0;font-size:19px;color:var(--sub)}
+.big{font-size:60px;line-height:1;text-align:center}
+.quote{font-size:25px;font-weight:700;line-height:1.45;background:var(--sun);color:var(--sun-ink);border-radius:20px;padding:16px 18px}
+.row{display:flex;gap:10px}
+.col{display:flex;flex-direction:column;gap:10px}
+button{font:inherit;font-weight:700;font-size:19px;border:0;border-radius:18px;min-height:54px;padding:8px 18px;cursor:pointer}
+button:focus-visible{outline:3px solid var(--ink);outline-offset:2px}
+.main{flex:1;background:var(--accent);color:var(--accent-ink)}
+.ghost{background:transparent;color:var(--ink);border:2px solid var(--line)}
+.col .main{flex:none;text-align:left;display:flex;align-items:center;gap:14px;padding:12px 18px}
+.te{font-size:38px;line-height:1}
+.main small{display:block;font-weight:500;font-size:15px;line-height:1.3}
+button:active{transform:scale(.97)}
+.fly{position:fixed;left:50%;bottom:30%;font-size:42px;pointer-events:none;animation:fly .9s ease-out forwards;z-index:5}
+.conf{position:fixed;top:-40px;font-size:28px;pointer-events:none;animation:fall linear forwards;z-index:5}
+@keyframes pop{from{transform:scale(.94);opacity:0}to{transform:none;opacity:1}}
+@keyframes fly{to{transform:translate(-50%,-220px) scale(1.4);opacity:0}}
+@keyframes fall{to{transform:translateY(110vh) rotate(360deg)}}
+@media (prefers-reduced-motion: reduce){.card,.fly,.conf{animation:none}.fly,.conf{display:none}.tree,.bar i{transition:none}}
+</style>
+</head>
+<body>
+<div class="app">
+  <header>
+    <div class="tree" id="tree" aria-hidden="true">🌱</div>
+    <div class="meta">
+      <div class="bar"><i id="fill"></i></div>
+      <div class="stats"><span id="cnt"></span><span id="pos"></span></div>
+    </div>
+  </header>
+  <main id="stage"></main>
+</div>
+<script>
+function qs(s,a){return a.map(function(x){return{k:"q",s:s,x:x};});}
+function fs(s,a){return a.map(function(x){return{k:"f",s:s,x:x};});}
+var EQ=[
+"हमें अपने आसपास trees और पौधे क्यों लगाने चाहिए?",
+"पेड़ हमें कौन-कौन सी things देते हैं?",
+"अगर हमारे आसपास पेड़ नहीं होंगे, तो क्या होगा?",
+"Waste हमेशा dustbin में ही क्यों डालना चाहिए?",
+"Wet और dry waste को अलग-अलग क्यों रखना चाहिए?",
+"पानी बचाना क्यों ज़रूरी है?",
+"हम अपने school को clean और हरा-भरा कैसे बना सकते हैं?",
+"अगर आपके birthday पर एक plant लगाया जाए, तो आप उसकी care कैसे करोगे?",
+"Plastic का use कम करना क्यों ज़रूरी है?",
+"Environment को clean रखने में हम बच्चे क्या कर सकते हैं?",
+"मान लो आप एक दिन के लिए Environment Minister बन गए। Environment बचाने के लिए कौन-से 3 काम करोगे?",
+"अगर आप किसी बच्चे को road पर कचरा फेंकते देखो, तो उसे कैसे समझाओगे?",
+"आज आपने environment बचाने के लिए कौन-सा छोटा-सा काम किया?",
+"Tree लगाना ही काफ़ी नहीं, उसकी care करना भी क्यों ज़रूरी है?",
+"आप अपने school को clean और green बनाने के लिए क्या promise करोगे?"
+];
+var CF=[
+"चीकू एक sweet और tasty फल है।",
+"चीकू का scientific name <i>Manilkara zapota</i> है।",
+"चीकू बाहर से brown होता है।",
+"अंदर का गूदा sweet और soft होता है।",
+"चीकू में vitamins, fiber और minerals होते हैं।",
+"चीकू खाने से body को energy मिलती है।",
+"चीकू के tree पर पूरे साल हरे पत्ते रहते हैं।",
+"चीकू का पेड़ हमें shade और fruit देता है।",
+"चीकू के seeds से नए पौधे उगाए जा सकते हैं।",
+"हमें fruit वाले trees लगाने चाहिए और उनकी care भी करनी चाहिए।"
+];
+var CQ=[
+"चीकू का colour कैसा होता है?",
+"चीकू का taste कैसा होता है?",
+"चीकू हमें किस tree से मिलता है?",
+"चीकू खाने से हमारी body को क्या मिलता है?",
+"हमें fruit वाले trees क्यों लगाने चाहिए?"
+];
+var CQ2=[
+"क्या आप जानते हो कि चीकू के tree से हमें क्या-क्या benefits मिलते हैं? और fruit वाले trees क्यों लगाने चाहिए?",
+"अगर आप अपने school में चीकू का plant लगाओ, तो उसकी care कैसे करोगे ताकि बड़े होकर सारे बच्चे उसके sweet fruits खा सकें?"
+];
+var T={
+ paryavaran:{e:"🌍",t:"पर्यावरण Quiz",d:"Trees, पानी और waste के fun सवाल",
+  sec:[{i:"🌳",n:"Environment बचाओ"},{i:"🌱",n:"सोचो और समझो"}],
+  steps:qs(0,EQ.slice(0,10)).concat(qs(1,EQ.slice(10)),[{k:"sp",s:0,x:"अगर Mother Earth (धरती माँ) आपसे कहें कि मुझे बचाने के लिए तुम एक काम करो, तो आप कौन-सा काम करना चाहोगे?"}]),
+  end:["एक बच्चा, एक पौधा – हरा-भरा हो देश हमारा!","Clean रहेंगे, green बढ़ाएँगे, धरती माँ को beautiful बनाएँगे!"]},
+ chiku:{e:"🟤",t:"चीकू Quiz",d:"Sweet चीकू की मज़ेदार बातें",
+  sec:[{i:"🟤",n:"चीकू के बारे में जानो"},{i:"💭",n:"सोचो और बताओ"},{i:"🌳",n:"One more मज़ेदार सवाल"}],
+  steps:fs(0,CF).concat(qs(1,CQ),qs(2,CQ2),[{k:"sp",s:0,x:"अगर आपको अपने birthday पर चीकू का एक plant लगाने का chance मिले, तो आप उसकी care कैसे करोगे?"}]),
+  end:["पेड़ लगाओ, fruits पाओ, nature से दोस्ती बढ़ाओ!","Ped lagao, fruit khao, mast raho! 😄"]}
+};
+Object.keys(T).forEach(function(id){
+  var c={f:0,q:0};
+  T[id].steps.forEach(function(s){if(s.k!=="sp")s.n=++c[s.k];});
+  T[id].cnt=c;
+});
+var topic=null,i=0,leaves=0;
+var stage=document.getElementById("stage"),tree=document.getElementById("tree"),fill=document.getElementById("fill");
+var canSpeak="speechSynthesis" in window;
+
+function say(t){try{speechSynthesis.cancel();var u=new SpeechSynthesisUtterance(t);u.lang="hi-IN";u.rate=.9;speechSynthesis.speak(u);}catch(e){}}
+function speakBtn(){return canSpeak?'<button class="ghost" data-a="say">🔊 सुनो</button>':'';}
+function cur(){var tp=topic?T[topic]:null;return(tp&&i>=1&&i<=tp.steps.length)?tp.steps[i-1]:null;}
+function text(){
+  var tp=topic?T[topic]:null,c=cur();
+  if(!tp)return"सीखो और सोचो। कौन-सा Quiz खेलना है?";
+  if(i===0)return tp.t;
+  if(c)return c.x.replace(/<[^>]+>/g,"");
+  return tp.end.join(" ");
+}
+function backBtn(){return'<button class="ghost" data-a="back">← Back</button>';}
+
+function render(){
+  var tp=topic?T[topic]:null,st=tp?tp.steps:[],n=st.length,c=cur(),p=tp?i/(n+1):0,h="";
+  fill.style.width=(p*100)+"%";
+  tree.textContent=(tp&&i>n)?"🌳🍎":p<.25?"🌱":p<.6?"🌿":"🌳";
+  document.getElementById("cnt").textContent=tp?"🍃 "+leaves+" leaves":"";
+  document.getElementById("pos").textContent=!c?"":c.k==="f"?"Fact "+c.n+" / "+tp.cnt.f:c.k==="q"?"सवाल "+c.n+" / "+tp.cnt.q:"Special सवाल";
+  if(!tp){
+    h='<section class="card"><div class="big">🌍🌳</div><h1>सीखो और सोचो</h1><p>कौन-सा Quiz खेलना है? Choose करो!</p><div class="col">';
+    Object.keys(T).forEach(function(id){var t=T[id];h+='<button class="main" data-a="open" data-t="'+id+'"><span class="te">'+t.e+'</span><span>'+t.t+'<small>'+t.d+'</small></span></button>';});
+    h+='</div>'+(canSpeak?'<div class="row"><button class="ghost" data-a="say">🔊 सुनो</button></div>':'')+'</section>';
+  }else if(i===0){
+    h='<section class="card"><div class="big">'+tp.e+'</div><h1>'+tp.t+'</h1><p>हर सवाल का answer सोचो और अपना tree grow करो! 🌱➜🌳</p><div class="row">'+speakBtn()+'<button class="main" data-a="next">Start करो! 🚀</button></div><div class="row"><button class="ghost" data-a="home">🏠 सब Quiz</button></div></section>';
+  }else if(c&&c.k==="f"){
+    var f=tp.sec[c.s];
+    h='<section class="card"><span class="pill">'+f.i+' '+f.n+'</span><div class="num">'+c.n+'</div><h2>'+c.x+'</h2><div class="row">'+speakBtn()+'</div><div class="row">'+backBtn()+'<button class="main" data-a="next">Got it! 👍</button></div></section>';
+  }else if(c&&c.k==="q"){
+    var s=tp.sec[c.s];
+    h='<section class="card"><span class="pill">'+s.i+' '+s.n+'</span><div class="num">'+c.n+'</div><h2>'+c.x+'</h2><p>💭 Socho… phir apne friends ko batao!</p><div class="row">'+speakBtn()+'</div><div class="row">'+backBtn()+'<button class="main" data-a="next">Soch liya! ✅</button></div></section>';
+  }else if(c){
+    h='<section class="card"><span class="pill">⭐ Special सवाल</span><div class="big">🌎</div><div class="quote">“'+c.x+'”</div><p>इसका answer दिल से सोचो।</p><div class="row">'+speakBtn()+'</div><div class="row">'+backBtn()+'<button class="main" data-a="next">Promise! 🤝</button></div></section>';
+  }else{
+    h='<section class="card"><div class="big">🎉🌳🎉</div><h1>शाबाश! Well done!</h1><p>तुमने '+leaves+' leaves कमाए और पूरा tree grow कर दिया! अब सब साथ में बोलो:</p>';
+    tp.end.forEach(function(l){h+='<div class="quote">“'+l+'”</div>';});
+    h+='<div class="row">'+speakBtn()+'</div><div class="row">'+backBtn()+'<button class="ghost" data-a="again">फिर से खेलो 🔄</button></div><div class="row"><button class="main" data-a="home">दूसरा Quiz खेलो 🏠</button></div></section>';
+    confetti();
+  }
+  stage.innerHTML=h;
+  window.scrollTo(0,0);
+}
+
+function fly(){
+  var e=document.createElement("div");e.className="fly";e.textContent="🍃+1";
+  document.body.appendChild(e);setTimeout(function(){e.remove();},1000);
+  tree.classList.add("grow");setTimeout(function(){tree.classList.remove("grow");},400);
+}
+function confetti(){
+  if(window.matchMedia&&matchMedia("(prefers-reduced-motion: reduce)").matches)return;
+  var em=["🍃","🌸","⭐","🌱","🦋"];
+  for(var k=0;k<26;k++){
+    var e=document.createElement("span");e.className="conf";e.textContent=em[k%em.length];
+    e.style.left=Math.random()*95+"%";
+    e.style.animationDuration=(2.5+Math.random()*2.5)+"s";
+    e.style.animationDelay=(Math.random()*1.2)+"s";
+    document.body.appendChild(e);
+    (function(x){setTimeout(function(){x.remove();},6500);})(e);
+  }
+}
+
+function route(){
+  var h=location.hash.replace("#","");
+  topic=T[h]?h:null;i=0;leaves=0;render();
+}
+
+stage.addEventListener("click",function(ev){
+  var b=ev.target.closest("button");if(!b)return;
+  var a=b.getAttribute("data-a");
+  if(a==="say"){say(text());return;}
+  try{speechSynthesis.cancel();}catch(e){}
+  if(a==="next"){
+    var c=cur();
+    if(c&&c.k==="q"){leaves++;fly();}
+    i++;render();
+  }else if(a==="back"){i=Math.max(0,i-1);render();}
+  else if(a==="again"){i=0;leaves=0;render();}
+  else if(a==="open"){location.hash=b.getAttribute("data-t");}
+  else if(a==="home"){location.hash="";route();}
+});
+window.addEventListener("hashchange",route);
+route();
+</script>
+</body>
+</html>
